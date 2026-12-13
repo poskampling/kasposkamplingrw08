@@ -1,5 +1,5 @@
 /* Service worker: hanya untuk ASET statis. Panggilan ke server Apps Script TIDAK pernah di-cache. Naikkan VERSI setiap rilis. */
-var VERSI = 'kas-rw08-1.0.5', ASET = ['./', 'index.html', 'css/style.css?v=1.0.5', 'js/config.js?v=1.0.5', 'js/ikon.js?v=1.0.5', 'js/api.js?v=1.0.5', 'js/ui.js?v=1.0.5', 'js/app.js?v=1.0.5', 'js/halaman.js?v=1.0.5', 'js/halaman2.js?v=1.0.5', 'img/icon-192.png', 'img/icon.svg'];
+var VERSI = 'kas-rw08-1.1.1', ASET = ['./', 'index.html', 'css/style.css?v=1.1.1', 'js/config.js?v=1.1.1', 'js/ikon.js?v=1.1.1', 'js/api.js?v=1.1.1', 'js/ui.js?v=1.1.1', 'js/app.js?v=1.1.1', 'js/halaman.js?v=1.1.1', 'js/halaman2.js?v=1.1.1', 'img/icon-192.png', 'img/icon.svg'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(VERSI).then(function (c) { return c.addAll(ASET); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== VERSI; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); })); });
 self.addEventListener('fetch', function (e) {
