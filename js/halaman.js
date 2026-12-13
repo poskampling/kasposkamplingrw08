@@ -47,7 +47,7 @@ Router.daftar('masuk', {
   render: function (ctx) {
     var kerjakan = function (aksi, payload, tombol) { return jalankanTulis(tombol, function () { return Aplikasi.masuk(aksi, payload); }).catch(function (e) { tampilGalat(ctx.el, e); }); };
     var cfg = Data.lihat('auth.config', {});
-    ctx.el.innerHTML = '<div class="auth"><div class="kartu"><span class="logo">' + ikon('pos') + '</span><div><h1>' + esc((cfg && cfg.namaRw) || 'KAS RW 08') + '</h1><p class="muted" style="text-align:center">Masuk untuk mencatat setoran dan mengelola kas.</p></div>' +
+    ctx.el.innerHTML = '<div class="auth"><div class="kartu"><span class="logo">' + ikon('pos') + '</span><div><h1>' + esc((cfg && cfg.namaRw) || 'KAS RW 08') + '</h1><p class="muted" style="text-align:center">Transparan dan Komitmen.</p></div>' +
       '<div class="google-slot" id="gSlot"></div><div class="pisah">atau</div>' +
       '<form class="form" id="fMasuk" novalidate><div class="field"><label for="email">Email</label><div class="input-ikon">' + ikon('surat') + '<input class="input" id="email" name="email" type="email" autocomplete="username" inputmode="email" placeholder="nama@email.com" data-fokus></div><div class="err"></div></div>' +
       '<div class="field"><label for="sandi">Kata sandi</label><div class="input-ikon">' + ikon('gembok') + '<input class="input" id="sandi" name="sandi" type="password" autocomplete="current-password" placeholder="Kata sandi"></div><div class="err"></div></div>' +
