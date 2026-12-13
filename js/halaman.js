@@ -45,16 +45,19 @@ function mulaiGoogle(cid, slot, aksiMasuk) {
 Router.daftar('masuk', {
   judul: 'Masuk', kerangka: 'form', muat: function () { return [['auth.config', {}]]; },
   render: function (ctx) {
-    var kerjakan = function (aksi, payload, tombol) { return jalankanTulis(tombol, function () { return Aplikasi.masuk(aksi, payload); }).catch(function (e) { tampilGalat(ctx.el, e); }); };
+    var kerjakan = function (aksi, payload, tombol) { return jalankanTulis(tombol, function () { return Aplikasi.masuk(aksi, payload); }).catch(function (e) {
+      if (e && e.code === 'PENDING') { var k = ctx.el.querySelector('.kartu'); k.innerHTML = '<span class="logo">' + ikon('cek') + '</span><div><h1>Menunggu persetujuan</h1><p class="muted" style="text-align:center">' + esc(e.message) + '</p></div><a class="btn blok" href="#/masuk" data-ulang>Kembali</a><a class="btn out blok" href="#/publik">' + ikon('mata') + ' Lihat kas sebagai warga</a>'; var u = k.querySelector('[data-ulang]'); u.addEventListener('click', function (ev) { ev.preventDefault(); Router.muatUlang(); }); return; }
+      tampilGalat(ctx.el, e);
+    }); };
     var cfg = Data.lihat('auth.config', {});
-    ctx.el.innerHTML = '<div class="auth"><div class="kartu"><span class="logo">' + ikon('pos') + '</span><div><h1>' + esc((cfg && cfg.namaRw) || 'KAS RW 08') + '</h1><p class="muted" style="text-align:center">Transparan dan Komitmen.</p></div>' +
-      '<div class="google-slot" id="gSlot"></div><div class="pisah">atau</div>' +
+    ctx.el.innerHTML = '<div class="auth"><div class="kartu"><span class="logo">' + ikon('pos') + '</span><div><h1>' + esc((cfg && cfg.namaRw) || 'KAS RW 08') + '</h1><p class="muted" style="text-align:center">Masuk untuk mencatat setoran dan mengelola kas.</p></div>' +
+      '<div class="google-slot" id="gSlot"></div>' + '<p class="small muted" id="infoDaftar" style="text-align:center;margin-top:-6px" hidden>Belum punya akun? Masuk dengan Google, lalu tunggu persetujuan admin.</p>' + '<div class="pisah">atau</div>' +
       '<form class="form" id="fMasuk" novalidate><div class="field"><label for="email">Email</label><div class="input-ikon">' + ikon('surat') + '<input class="input" id="email" name="email" type="email" autocomplete="username" inputmode="email" placeholder="nama@email.com" data-fokus></div><div class="err"></div></div>' +
       '<div class="field"><label for="sandi">Kata sandi</label><div class="input-ikon">' + ikon('gembok') + '<input class="input" id="sandi" name="sandi" type="password" autocomplete="current-password" placeholder="Kata sandi"></div><div class="err"></div></div>' +
       '<button class="btn blok" type="submit">Masuk</button><a class="small" style="text-align:center" href="#/lupa">Lupa kata sandi?</a></form>' +
       '<a class="btn out blok" href="#/publik">' + ikon('mata') + ' Lihat kas sebagai warga</a></div></div>';
     ctx.el.querySelector('#fMasuk').addEventListener('submit', function (e) { e.preventDefault(); var d = formData(ctx.el); if (!d.email || !d.sandi) { return tampilGalat(ctx.el, { message: 'Isi email dan kata sandi.', fields: { email: d.email ? '' : 'Wajib diisi', sandi: d.sandi ? '' : 'Wajib diisi' } }); } kerjakan('auth.login', { email: d.email, sandi: d.sandi }, e.target.querySelector('button[type=submit]')); });
-    ctx.nanti(function () { Q('auth.config', {}).then(function (c) { var slot = document.getElementById('gSlot'); if (slot) mulaiGoogle(c.googleClientId, slot, function (tok) { kerjakan('auth.google', { idToken: tok }, null); }); }).catch(function () { }); });
+    ctx.nanti(function () { Q('auth.config', {}).then(function (c) { var info = document.getElementById('infoDaftar'); if (info && c.pendaftaran && c.googleClientId) info.hidden = false; var slot = document.getElementById('gSlot'); if (slot) mulaiGoogle(c.googleClientId, slot, function (tok) { kerjakan('auth.google', { idToken: tok }, null); }); }).catch(function () { }); });
   }
 });
 Router.daftar('lupa', {
@@ -85,6 +88,7 @@ Router.daftar('beranda', {
       var jadwalTeks = (d.jadwal || []).map(function (j) { return (j.pos ? j.pos + ': ' : '') + (j.nama || j.nama_petugas || '—'); }).join(' · ') || 'Belum ada jadwal hari ini';
       if (admin) {
         h += '<div class="hero"><div class="lbl">Saldo kas terverifikasi</div><div class="big">' + rp(d.saldo) + '</div><div class="row wrap" style="margin-top:10px"><span class="chip">' + ikon('kalender', 'sm') + ' Jaga hari ini: ' + esc(jadwalTeks) + '</span></div></div>';
+        if (d.akunMenunggu > 0) h += '<a class="note" href="#/data" data-akun style="text-decoration:none;color:inherit">' + ikon('info') + '<span><b>' + d.akunMenunggu + ' pendaftar baru</b> menunggu persetujuan. Ketuk untuk meninjau.</span></a>';
         h += '<div class="row wrap"><a class="btn" href="#/catat">' + ikon('plus', 'sm') + ' Catat setoran</a><button class="btn out" data-act="ringkasan">' + ikon('wa', 'sm') + ' Salin ringkasan untuk grup WA</button></div>';
         h += '<div class="stats"><div class="stat"><div class="ic">' + ikon('dompet') + '</div><div class="k">Terkumpul hari ini</div><div class="v">' + rp(d.hariIni.terkumpul) + '</div></div><div class="stat"><div class="ic">' + ikon('cek') + '</div><div class="k">Disetor hari ini</div><div class="v">' + rp(d.hariIni.disetor) + '</div></div>' +
           '<a class="stat" href="#/setoran" style="text-decoration:none;color:inherit"><div class="ic">' + ikon('lonceng') + '</div><div class="k">Setoran menunggu</div><div class="v">' + d.menunggu + '</div></a><a class="stat" href="#/pengeluaran" style="text-decoration:none;color:inherit"><div class="ic">' + ikon('struk') + '</div><div class="k">Pengeluaran menunggu</div><div class="v">' + (d.pengeluaranMenunggu || 0) + '</div></a></div>';
@@ -101,6 +105,7 @@ Router.daftar('beranda', {
       h += '<div class="card"><div class="sechead"><h2>Setoran terbaru</h2><a href="#/setoran">Lihat semua</a></div>' + ((d.terbaru || []).length ? d.terbaru.map(function (x) { return '<div class="item klik" data-id="' + esc(x.id) + '"><div class="ic">' + ikon('dompet') + '</div><div class="grow"><div class="t">' + (admin ? esc(x.nama_petugas) : tglHari(x.tanggal)) + '</div><div class="s">' + (admin ? tglPendek(x.tanggal) + ' · ' : '') + esc(x.pos || '') + '</div></div><div style="text-align:right"><div class="strong">' + rp(x.disetor) + '</div>' + pill(x.status) + '</div></div>'; }).join('') : kosong('dompet', 'Belum ada setoran', 'Setoran yang dicatat akan tampil di sini.')) + '</div>';
       ctx.el.innerHTML = '<div class="stack16">' + h + '</div>';
       ctx.on('click', '.item[data-id]', function () { Router.pindah('setoran'); });
+      ctx.on('click', '[data-akun]', function () { HST.data = HST.data || {}; HST.data.tab = 'akun'; });
       ctx.on('click', '[data-act=ringkasan]', function (t) { jalankanTulis(t, function () { return Q('ringkasan.harian', { tanggal: d.hari }, { ttl: 0, paksa: true }); }).then(function (r) { return salin(r.teks).then(function (ok) { toast(ok ? 'Ringkasan tersalin. Tempel di grup WhatsApp.' : 'Gagal menyalin.', ok ? '' : 'gagal'); }); }).catch(function (e) { toast(e.message, 'gagal'); }); });
     });
   }
