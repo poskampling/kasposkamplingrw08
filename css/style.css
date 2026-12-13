@@ -145,7 +145,7 @@ table.tbl { width: 100%; border-collapse: collapse; min-width: 640px; }
 .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; } .filters .input { width: auto; min-width: 150px; flex: 1; }
 
 /* ---------- Grafik ---------- */
-.chart { width: 100%; height: auto; display: block; }
+.chart { width: 100%; max-width: 400px; height: auto; display: block; margin: 0 auto; }
 .chart text { font: 500 11px var(--f); fill: var(--muted); } .chart .val { font-weight: 600; fill: var(--ink); }
 .bar { fill: var(--mint); transition: opacity .12s; } .bar:hover { opacity: .8; }
 .donutwrap { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; justify-content: center; }
