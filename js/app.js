@@ -27,7 +27,7 @@ var Router = {
   tampilkan: function (opsi) {
     opsi = opsi || {};
     var r = this.parse(), id = r.id;
-    if (!Sesi.me && RUTE_TAMU.indexOf(id) < 0) id = '';
+    if (!Sesi.me && RUTE_TAMU.indexOf(id) < 0) { this.simpanTujuan(); id = id ? 'masuk' : ''; }
     if (Sesi.me && (id === '' || id === 'masuk' || id === 'lupa' || id === 'darurat')) id = 'beranda';
     if (Sesi.me && !this.boleh(id)) id = 'beranda';
     if (!Sesi.me && id === '') id = 'publik';
@@ -75,6 +75,8 @@ var Router = {
     var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && c.el.contains(a)) return;
     Router.render(c.id, c.def, c.q, { diam: true });
   }, 120),
+  simpanTujuan: function () { try { if (/^#\/[a-z0-9-]+(\?[\w=&%.-]*)?$/.test(location.hash)) sessionStorage.setItem('tujuan', location.hash); } catch (e) { } },
+  ambilTujuan: function () { try { var t = sessionStorage.getItem('tujuan'); sessionStorage.removeItem('tujuan'); return /^#\/[a-z0-9-]+(\?[\w=&%.-]*)?$/.test(t || '') ? t : ''; } catch (e) { return ''; } },
   pindah: function (id) { location.hash = '#/' + id; },
 
   /* ---------- Kerangka ---------- */
@@ -146,7 +148,7 @@ var Aplikasi = {
       var boot = res.sesudah && res.sesudah[0];
       if (boot && boot.ok) { Sesi.terapkanBoot(boot.data); return boot.data; }
       return Sesi.muatBoot();
-    }).then(function (b) { Router.mode = ''; Aplikasi.mulaiLatar(); location.hash = Sesi.me.wajibGanti ? '#/ganti-sandi' : '#/beranda'; Router.tampilkan(); return b; });
+    }).then(function (b) { Router.mode = ''; Aplikasi.mulaiLatar(); var tj = Router.ambilTujuan(); location.hash = Sesi.me.wajibGanti ? '#/ganti-sandi' : (tj || '#/beranda'); Router.tampilkan(); return b; });
   },
   keluar: function () {
     Sesi.hapus(); HST = {}; Router.mode = ''; location.hash = '#/masuk'; Router.tampilkan();
@@ -188,7 +190,7 @@ var Aplikasi = {
         return;
       }
       document.getElementById('app').innerHTML = '<div id="isi"><div class="main">' + skeleton() + '</div></div>';
-      Sesi.muatBoot().then(function () { Router.tampilkan(); Aplikasi.mulaiLatar(); }).catch(function (er) { if (er.code !== 'AUTH_REQUIRED') { Sesi.hapus(); } location.hash = '#/masuk'; Router.tampilkan(); });
+      Sesi.muatBoot().then(function () { Router.tampilkan(); Aplikasi.mulaiLatar(); }).catch(function (er) { Router.simpanTujuan(); if (er.code !== 'AUTH_REQUIRED') { Sesi.hapus(); } location.hash = '#/masuk'; Router.tampilkan(); });
       return;
     }
     Router.tampilkan();
