@@ -14,7 +14,7 @@ Router.daftar('publik', {
     return Q('publik.ringkasan', { bulan: st.bulan }).then(function (d) {
       if (ctx.basi()) return;
       var maks = d.pengeluaran || [], mingg = (d.mingguan || []).map(function (m, i) { return { label: 'M' + (i + 1), nilai: m.jumlah }; });
-      ctx.el.innerHTML = '<div class="main sempit" style="padding-bottom:32px"><div class="pubhead"><div class="brand"><span class="logo">' + ikon('koin') + '</span><span>' + esc(d.namaRw) + '</span></div>' +
+      ctx.el.innerHTML = '<div class="main sempit" style="padding-bottom:32px"><div class="pubhead"><div class="brand"><span class="logo">' + ikon('pos') + '</span><span class="bnama">' + esc(d.namaRw) + '</span></div>' +
         (Sesi.me ? '<a class="btn sm out" href="#/beranda">' + ikon('kiri', 'sm') + ' Kembali</a>' : '<a class="btn sm out" href="#/masuk">' + ikon('gembok', 'sm') + ' Masuk petugas</a>') + '</div>' +
         '<div class="stack16"><div class="hero"><div class="lbl">Saldo kas saat ini</div><div class="big">' + rp(d.saldo) + '</div><div class="sub">Hanya menghitung data yang sudah diverifikasi bendahara. Diperbarui ' + esc(d.diperbarui ? waktuPendek(d.diperbarui) : '—') + '</div></div>' +
         '<div class="row between">' + navBulan(st.bulan, 'bln-', 'bln+') + '</div>' +
@@ -45,7 +45,7 @@ Router.daftar('masuk', {
   render: function (ctx) {
     var kerjakan = function (aksi, payload, tombol) { return jalankanTulis(tombol, function () { return Aplikasi.masuk(aksi, payload); }).catch(function (e) { tampilGalat(ctx.el, e); }); };
     var cfg = Data.lihat('auth.config', {});
-    ctx.el.innerHTML = '<div class="auth"><div class="kartu"><span class="logo">' + ikon('koin') + '</span><div><h1>' + esc((cfg && cfg.namaRw) || 'KAS RW 08') + '</h1><p class="muted" style="text-align:center">Transparan dan Komitment</p></div>' +
+    ctx.el.innerHTML = '<div class="auth"><div class="kartu"><span class="logo">' + ikon('pos') + '</span><div><h1>' + esc((cfg && cfg.namaRw) || 'KAS RW 08') + '</h1><p class="muted" style="text-align:center">Masuk untuk mencatat setoran dan mengelola kas.</p></div>' +
       '<div class="google-slot" id="gSlot"></div><div class="pisah">atau</div>' +
       '<form class="form" id="fMasuk" novalidate><div class="field"><label for="email">Email</label><div class="input-ikon">' + ikon('surat') + '<input class="input" id="email" name="email" type="email" autocomplete="username" inputmode="email" placeholder="nama@email.com" data-fokus></div><div class="err"></div></div>' +
       '<div class="field"><label for="sandi">Kata sandi</label><div class="input-ikon">' + ikon('gembok') + '<input class="input" id="sandi" name="sandi" type="password" autocomplete="current-password" placeholder="Kata sandi"></div><div class="err"></div></div>' +
