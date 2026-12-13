@@ -225,3 +225,27 @@ table.tbl { width: 100%; border-collapse: collapse; min-width: 640px; }
   .shell.login { padding-left: 0; } .main { max-width: none; padding: 0; } .cetak-only { display: block; } .card, .tablewrap { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* ---------- Halaman warga (publik) ---------- */
+.pub { min-height: 100vh; background:
+  radial-gradient(60% 40% at 10% 0%, rgba(43,182,138,.28) 0, rgba(43,182,138,0) 70%),
+  radial-gradient(50% 35% at 100% 8%, rgba(14,90,71,.16) 0, rgba(14,90,71,0) 70%),
+  linear-gradient(180deg, #E6F7F1 0, #F4FBF8 360px); }
+.pub .pubhead { padding-top: 4px; }
+.pubhero { position: relative; overflow: hidden; border-radius: 24px; padding: 26px 22px 20px; color: #fff; text-align: center;
+  background: linear-gradient(145deg, #0E5A47 0%, #12705A 60%, #178566 100%); box-shadow: 0 14px 30px -14px rgba(14,90,71,.55); }
+.pubhero::before { content: ''; position: absolute; right: -50px; top: -60px; width: 200px; height: 200px; border-radius: 50%; background: rgba(255,255,255,.08); }
+.pubhero::after { content: ''; position: absolute; left: -60px; bottom: -80px; width: 190px; height: 190px; border-radius: 50%; background: rgba(43,182,138,.25); }
+.pubhero > * { position: relative; z-index: 1; }
+.pubhero .lbl { font-size: 14px; opacity: .85; font-weight: 500; }
+.pubhero .big { font-size: 40px; line-height: 48px; font-weight: 800; letter-spacing: -.5px; margin: 6px 0 12px; overflow-wrap: anywhere; }
+.pubhero .chipinfo { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.14); border-radius: 999px; padding: 6px 12px; font-size: 12px; line-height: 16px; font-weight: 600; }
+.pubhero .upd { font-size: 12px; opacity: .7; margin-top: 10px; }
+.ringkas .row { justify-content: center; margin-bottom: 14px; gap: 6px; }
+.duakol { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-top: 1px solid var(--line); padding-top: 14px; }
+.duakol .kol { padding: 0 6px; text-align: center; min-width: 0; }
+.duakol .kol + .kol { border-left: 1px solid var(--line); }
+.duakol .kic { width: 34px; height: 34px; border-radius: 12px; background: #FDECEC; color: #D9484F; display: inline-grid; place-items: center; margin-bottom: 6px; }
+.duakol .kic.masuk { background: var(--mint-tint); color: var(--mint-hover); }
+.duakol .k { font-size: 12px; color: var(--muted); font-weight: 500; }
+.duakol .v { font-size: 18px; line-height: 24px; font-weight: 700; overflow-wrap: anywhere; }
